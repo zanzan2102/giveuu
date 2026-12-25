@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Love Letter Tree — Gửi người thương</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D Scene Container -->
+  <div id="scene-container"></div>
+
+  <!-- Snowfall & Sparkle Overlay -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Floating Hearts Container -->
+  <div id="floating-hearts"></div>
+
+  <!-- Top Header -->
+  <header class="top-bar">
+    <div class="brand-title">
+      <span class="brand-badge">✦ Noel Kỷ Niệm ✦</span>
+      <h1 id="header-title">Gửi người thương yêu</h1>
+      <p id="header-subtitle">Chạm vào từng tấm ảnh treo trên cây thông để mở lá thư nhé</p>
+    </div>
+
+    <div class="top-actions" id="top-actions">
+      <button class="btn-glass" id="btn-open-letters" title="Xem tất cả lá thư">
+        <span class="btn-icon">💌</span>
+        <span class="btn-text">Mở thư (<span id="letter-count">0</span>)</span>
+      </button>
+      <button class="btn-glass" id="btn-toggle-rotate" title="Bật/tắt quay cây thông">
+        <span class="btn-icon">🎄</span>
+        <span class="btn-text">Đang quay</span>
+      </button>
+      <button class="btn-glass" id="btn-toggle-snow" title="Bật/tắt tuyết rơi">
+        <span class="btn-icon">❄️</span>
+        <span class="btn-text">Tuyết</span>
+      </button>
+      <button class="btn-glass btn-primary-glow" id="btn-open-studio" title="Tự chỉnh sửa ảnh, chữ và nhạc">
+        <span class="btn-icon">✨</span>
+        <span class="btn-text">Tùy chỉnh</span>
+      </button>
+      <button class="btn-glass hidden" id="btn-exit-preview" title="Thoát xem trước">
+        <span class="btn-icon">✏️</span>
+        <span class="btn-text">Quay lại sửa</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hint pill at bottom center -->
+  <div class="scene-hint" id="scene-hint">
+    <span>🖱️ Kéo để xoay cây thông</span>
+    <span class="dot">•</span>
+    <span>🔍 Cuộn để phóng to/thu nhỏ</span>
+    <span class="dot">•</span>
+    <span>🖼️ Ấn vào ảnh để đọc thư</span>
+  </div>
+
+  <!-- Music Player Widget (Bottom Left) -->
+  <div class="music-player" id="music-player">
+    <div class="disc-wrapper" id="disc-wrapper" title="Logo bài hát">
+      <div class="vinyl-ring">
+        <img id="song-logo-img" src="logo.png" alt="Logo bài hát" />
+        <div class="vinyl-center-hole"></div>
+      </div>
+      <div class="music-notes" id="music-notes">
+        <span>♪</span><span>♫</span>
+      </div>
+    </div>
+
+    <div class="player-info">
+      <div class="song-meta">
+        <div class="song-title" id="song-title">Có đôi điều</div>
+        <div class="song-artist" id="song-artist">Shiki (Lặng EP)</div>
+      </div>
+      <div class="player-controls">
+        <button class="ctrl-btn" id="btn-prev-song" title="Bài trước">⏮</button>
+        <button class="ctrl-btn ctrl-play" id="btn-play-pause" title="Phát / Tạm dừng">▶</button>
+        <button class="ctrl-btn" id="btn-next-song" title="Bài tiếp theo">⏭</button>
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <button class="ctrl-btn" id="btn-playlist-toggle" title="Chọn bài hát">🎵</button>
+      </div>
+    </div>
+
+    <!-- Playlist Popover -->
+    <div class="playlist-popover hidden" id="playlist-popover">
+      <div class="popover-header">
+        <span>Danh sách nhạc</span>
+        <button class="close-mini" id="btn-close-playlist">✕</button>
+      </div>
+      <ul class="playlist-list" id="playlist-list"></ul>
+      <div class="popover-footer">
+        <button class="btn-mini-upload" id="btn-quick-add-song">+ Thêm nhạc & Logo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-Column Swipeable Love Letter Modal -->
+  <div class="letter-modal-backdrop hidden" id="letter-modal">
+    <div class="letter-stage">
+      <!-- Navigation Arrows -->
+      <button class="nav-arrow nav-prev" id="btn-prev-letter" title="Thư trước (hoặc vuốt sang phải)">‹</button>
+
+      <!-- Swipeable Card -->
+      <div class="letter-card" id="letter-card">
+        <button class="modal-close" id="btn-close-letter" title="Đóng lá thư">✕</button>
+
+        <div class="letter-grid">
+          <!-- Column 1: Photo Column -->
+          <div class="letter-photo-col">
+            <div class="polaroid-showcase" id="polaroid-showcase">
+              <div class="polaroid-pin"></div>
+              <div class="polaroid-frame">
+                <img id="modal-photo" src="" alt="Ảnh kỷ niệm" />
+                <div class="polaroid-shine"></div>
+              </div>
+              <div class="polaroid-caption-area">
+                <div class="polaroid-date" id="modal-date">25/12/2026</div>
+                <div class="polaroid-caption" id="modal-caption">Kỷ niệm của chúng mình</div>
+              </div>
+            </div>
+
+            <div class="photo-fun-bar">
+              <button class="fun-btn" id="btn-send-heart" title="Thả tim kỷ niệm này">
+                <span>❤️</span> <span id="heart-count-label">Thả tim</span>
+              </button>
+              <button class="fun-btn" id="btn-sparkle-burst" title="Bắn pháo hoa lấp lánh">
+                <span>✨</span> <span>Lấp lánh</span>
+              </button>
+              <button class="fun-btn" id="btn-zoom-photo" title="Phóng to ảnh">
+                <span>🔍</span> <span>Xem rõ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Column 2: Letter Text Column -->
+          <div class="letter-text-col">
+            <div class="letter-paper">
+              <div class="letter-paper-header">
+                <div class="wax-seal" title="Niêm phong tình yêu">♥</div>
+                <div class="letter-to">
+                  Gửi <span id="modal-recipient">Em yêu</span>,
+                </div>
+              </div>
+
+              <h2 class="letter-heading" id="modal-title">Tiêu đề lá thư</h2>
+
+              <div class="letter-body" id="modal-body">
+                Nội dung lá thư...
+              </div>
+
+              <div class="letter-paper-footer">
+                <div class="letter-signature">
+                  Thương nhớ,<br />
+                  <span id="modal-sender">Anh</span>
+                </div>
+                <div class="swipe-hint-inline">
+                  ← Vuốt lá thư để đọc tiếp →
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="nav-arrow nav-next" id="btn-next-letter" title="Thư tiếp theo (hoặc vuốt sang trái)">›</button>
+    </div>
+
+    <!-- Pagination Dots -->
+    <div class="letter-dots" id="letter-dots"></div>
+  </div>
+
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lightbox hidden" id="photo-lightbox">
+    <button class="lightbox-close" id="btn-close-lightbox">✕</button>
+    <img id="lightbox-img" src="" alt="Ảnh phóng to" />
+  </div>
+
+  <!-- Customise Studio Drawer -->
+  <aside class="studio-drawer hidden" id="studio-drawer">
+    <div class="studio-header">
+      <div>
+        <h2>✨ Tùy chỉnh quà tặng</h2>
+        <p>Thêm ảnh, viết thư & chọn nhạc cho người yêu</p>
+      </div>
+      <button class="close-studio" id="btn-close-studio">✕</button>
+    </div>
+
+    <div class="studio-tabs">
+      <button class="tab-btn active" data-tab="tab-memories">🖼️ Ảnh & Thư</button>
+      <button class="tab-btn" data-tab="tab-music">🎵 Nhạc & Logo</button>
+      <button class="tab-btn" data-tab="tab-info">💌 Chung & Gửi</button>
+    </div>
+
+    <div class="studio-content">
+      <!-- Tab 1: Memories -->
+      <div class="tab-pane active" id="tab-memories">
+        <div class="studio-section-head">
+          <h3>Danh sách kỷ niệm trên cây</h3>
+          <button class="btn-accent-sm" id="btn-new-memory">+ Thêm ảnh mới</button>
+        </div>
+
+        <!-- Form thêm/sửa kỷ niệm -->
+        <form class="memory-form hidden" id="memory-form">
+          <input type="hidden" id="edit-memory-id" />
+          <div class="form-group">
+            <label>Chọn ảnh kỷ niệm</label>
+            <div class="upload-box" id="memory-upload-box">
+              <img id="form-photo-preview" class="hidden" alt="Preview" />
+              <span id="form-photo-placeholder">📷 Bấm để chọn ảnh từ máy (JPG, PNG)</span>
+              <input type="file" id="form-photo-input" accept="image/*" hidden />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tiêu đề ngắn (hiện dưới ảnh)</label>
+              <input type="text" id="form-caption" placeholder="VD: Ly cacao nóng mùa đông" required />
+            </div>
+            <div class="form-group">
+              <label>Ngày kỷ niệm</label>
+              <input type="text" id="form-date" placeholder="VD: 25.12.2026" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tiêu đề lá thư</label>
+            <input type="text" id="form-title" placeholder="VD: Khoảnh khắc ấm áp nhất" required />
+          </div>
+          <div class="form-group">
+            <label>Nội dung lá thư</label>
+            <textarea id="form-body" rows="5" placeholder="Viết những lời yêu thương của bạn vào đây..." required></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="btn-cancel-memory">Hủy</button>
+            <button type="submit" class="btn-primary">Lưu lên cây thông</button>
+          </div>
+        </form>
+
+        <div class="memory-list" id="studio-memory-list"></div>
+      </div>
+
+      <!-- Tab 2: Music & Logo -->
+      <div class="tab-pane" id="tab-music">
+        <div class="studio-section-head">
+          <h3>Nhạc nền & Logo bài hát</h3>
+        </div>
+        <form class="music-form" id="music-form">
+          <div class="form-group">
+            <label>Tên bài hát</label>
+            <input type="text" id="song-name-input" placeholder="VD: Last Christmas / Bài hát của đôi mình" required />
+          </div>
+          <div class="form-group">
+            <label>Nghệ sĩ / Ghi chú</label>
+            <input type="text" id="song-artist-input" placeholder="VD: Dành tặng riêng em" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>File nhạc (MP3, WAV, M4A)</label>
+              <label class="file-btn">
+                <span>🎵 Chọn file nhạc</span>
+                <input type="file" id="song-file-input" accept="audio/*" hidden />
+              </label>
+              <small id="song-file-name" class="file-hint">Chưa chọn file</small>
+            </div>
+            <div class="form-group">
+              <label>Logo / Ảnh bìa bài hát</label>
+              <label class="file-btn">
+                <span>💿 Chọn ảnh Logo</span>
+                <input type="file" id="song-logo-input" accept="image/*" hidden />
+              </label>
+              <small id="song-logo-name" class="file-hint">Dùng logo mặc định nếu trống</small>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary full-width">+ Thêm vào trình phát nhạc</button>
+        </form>
+
+        <div class="studio-divider"></div>
+        <h4>Các bài hát hiện có</h4>
+        <div class="studio-song-list" id="studio-song-list"></div>
+      </div>
+
+      <!-- Tab 3: General Info & Export -->
+      <div class="tab-pane" id="tab-info">
+        <div class="form-group">
+          <label>Tên người nhận (Người yêu của bạn)</label>
+          <input type="text" id="info-recipient" placeholder="VD: Công chúa của anh" />
+        </div>
+        <div class="form-group">
+          <label>Tên người gửi (Bạn)</label>
+          <input type="text" id="info-sender" placeholder="VD: Chàng trai của em" />
+        </div>
+        <div class="form-group">
+          <label>Tiêu đề chính trên màn hình</label>
+          <input type="text" id="info-title" placeholder="VD: Giáng sinh ấm áp bên em" />
+        </div>
+        <div class="form-group">
+          <label>Lời nhắn nhỏ phía dưới tiêu đề</label>
+          <input type="text" id="info-subtitle" placeholder="VD: Chạm vào từng tấm ảnh treo trên cây thông nhé" />
+        </div>
+        <button class="btn-primary full-width" id="btn-save-info">Lưu thông tin chung</button>
+
+        <div class="studio-divider"></div>
+
+        <div class="export-card">
+          <h4>🎁 Gửi món quà này cho người yêu</h4>
+          <p>Bạn có thể xem trước giao diện người nhận, hoặc tải xuống thành <strong>1 file HTML duy nhất</strong> (chứa sẵn toàn bộ ảnh, chữ và nhạc bạn đã thêm) để gửi qua Zalo/Messenger/Email cho người ấy mở lên xem ngay!</p>
+          <div class="export-actions">
+            <button class="btn-secondary full-width" id="btn-preview-recipient">👁️ Xem trước chế độ Người nhận</button>
+            <button class="btn-gold full-width" id="btn-export-html">⬇️ Tải file quà tặng (.html)</button>
+            <button class="btn-danger-outline full-width" id="btn-reset-default">↺ Khôi phục dữ liệu mẫu ban đầu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Three.js & OrbitControls (UMD for both http:// and file:// compatibility) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
